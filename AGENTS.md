@@ -7,17 +7,21 @@ user confirms there in the same session. `docs/research/if-souls-internals.md` h
 
 ## Status
 
-Only docs exist (2026-12-10). Start from `docs/HANDOFF.md`.
+1.0.0 implemented and deployed to the user's ATM10 on dt for play-testing (2026-12-10). Start from
+`docs/HANDOFF.md`.
 
-## Build & test (to be set up)
+## Build & test
 
-- Use the same toolchain as the sibling project `/data/linus/projects/SFM_Wireless_Extend` (NeoForge
+- Same toolchain as the sibling project `/data/linus/projects/SFM_Wireless_Extend` (NeoForge
   ModDevGradle, Gradle wrapper, `gradle/gradle-daemon-jvm.properties` pinning a Gradle-provisioned Temurin 21,
   foojay resolver). Always `export GRADLE_USER_HOME=$HOME/.cache/gradle`. The system OpenJDK 21 on this host
   cannot compile `--release 21`; do not install another JDK.
 - `./gradlew build` (compile, unit tests, jar) and `./gradlew runGameTestServer` (in-game tests with real
   IF Souls). Run long commands in the background with a time limit. Gradle exits 0 even when the GameTest
-  server fails to start: success is the log line `All N required tests passed`.
+  server fails to start: success is the log line `All N required tests passed`. GameTests live in the dev-only
+  `src/gametest` source set; IF Souls / IF / Titanium are `compileOnly` + `localRuntime` (dev runs only).
+- Art: `python3 tools/art/surge_art.py` (textures, block model, previews in `/tmp/ifsw-art`) and
+  `python3 tools/art/logo.py`; needs numpy + pillow from the user site, so no `-I`.
 
 ## Rules
 
