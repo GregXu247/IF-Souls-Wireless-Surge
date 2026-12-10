@@ -16,6 +16,7 @@ import java.util.Collections;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -173,9 +174,83 @@ public class WirelessSurgeBlockEntity extends BlockEntity implements MenuProvide
     /** Bind {@code face} if it is free, unbind it if this surge already binds it. Server only. */
     public ToggleOutcome toggle(ServerLevel level, BoundFace face) {
         FaceClaims claims = FaceClaims.get(level);
+        Decision decision = decide(level, claims, face);
+        apply(claims, face, decision.result());
+        if (decision.result() == BindRules.Result.UNBOUND || decision.result().bound()) {
+            setChanged();
+            sync();
+        }
+        return new ToggleOutcome(decision.result(), decision.occupant(), bindings.size(), surgeCount(),
+                decision.distance(), decision.range());
+    }
+
+    /** Outcome of a bind-all click on one block. */
+    public record BulkOutcome(int bound, int unbound, int occupied, int physicalSurge, int noCapacity,
+                             @Nullable BindRules.Result refused, int used, int capacity, int distance, int range) {
+    }
+
+    /**
+     * Binds every free face of {@code target} (the clicked face first, then the others), skipping faces
+     * another wireless surge holds and faces a physical Soul Surge already covers. If nothing new could
+     * be bound and this surge binds some of the block's faces, unbinds them all instead (so a second
+     * click clears the block). Server only.
+     */
+    public BulkOutcome bindAll(ServerLevel level, BlockPos target, Direction first) {
+        FaceClaims claims = FaceClaims.get(level);
+        List<Direction> order = new ArrayList<>(List.of(Direction.values()));
+        order.remove(first);
+        order.addFirst(first);
+        int bound = 0;
+        int occupied = 0;
+        int physical = 0;
+        int noCapacity = 0;
+        BindRules.Result refused = null;
+        Decision last = null;
+        for (Direction direction : order) {
+            BoundFace face = new BoundFace(target, direction);
+            Decision decision = decide(level, claims, face);
+            last = decision;
+            switch (decision.result()) {
+                case BOUND -> {
+                    apply(claims, face, decision.result());
+                    bound++;
+                }
+                case UNBOUND -> {
+                    // already bound here: keep it
+                }
+                case BOUND_BLOCKED -> physical++;
+                case OCCUPIED -> occupied++;
+                case NO_CAPACITY -> noCapacity++;
+                case CANT_ACCELERATE, TOO_FAR -> refused = decision.result();
+            }
+            if (refused != null) {
+                break; // same answer for every face of the block
+            }
+        }
+        int unbound = 0;
+        if (bound == 0 && refused == null) {
+            for (Direction direction : Direction.values()) {
+                BoundFace face = new BoundFace(target, direction);
+                if (isBound(face)) {
+                    apply(claims, face, BindRules.Result.UNBOUND);
+                    unbound++;
+                }
+            }
+        }
+        if (bound > 0 || unbound > 0) {
+            setChanged();
+            sync();
+        }
+        return new BulkOutcome(bound, unbound, occupied, physical, noCapacity, refused, bindings.size(), surgeCount(),
+                last.distance(), last.range());
+    }
+
+    private record Decision(BindRules.Result result, @Nullable BlockPos occupant, int distance, int range) {
+    }
+
+    private Decision decide(ServerLevel level, FaceClaims claims, BoundFace face) {
         int range = ServerConfig.range();
         double distanceSq = worldPosition.getCenter().distanceToSqr(face.pos().getCenter());
-        int distance = (int) Math.ceil(Math.sqrt(distanceSq));
         boolean boundHere = isBound(face);
         BlockPos occupant = boundHere ? null : liveOwner(level, claims, face);
         BindRules.Result result = BindRules.decide(
@@ -187,6 +262,10 @@ public class WirelessSurgeBlockEntity extends BlockEntity implements MenuProvide
                 bindings.size(),
                 surgeCount(),
                 PhysicalSurge.coversFace(level, face.pos(), face.face()));
+        return new Decision(result, occupant, (int) Math.ceil(Math.sqrt(distanceSq)), range);
+    }
+
+    private void apply(FaceClaims claims, BoundFace face, BindRules.Result result) {
         if (result == BindRules.Result.UNBOUND) {
             bindings.remove(indexOf(face));
             claims.release(face, worldPosition);
@@ -196,11 +275,6 @@ public class WirelessSurgeBlockEntity extends BlockEntity implements MenuProvide
             bindings.add(binding);
             claims.claim(face, worldPosition);
         }
-        if (result == BindRules.Result.UNBOUND || result.bound()) {
-            setChanged();
-            sync();
-        }
-        return new ToggleOutcome(result, occupant, bindings.size(), surgeCount(), distance, range);
     }
 
     /**

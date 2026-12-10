@@ -2,16 +2,19 @@ package dev.ifsoulswirelesssurge.linker;
 
 import dev.ifsoulswirelesssurge.IFSoulsWirelessSurge;
 import dev.ifsoulswirelesssurge.registry.ModDataComponents;
+import dev.ifsoulswirelesssurge.surge.BindRules;
 import dev.ifsoulswirelesssurge.surge.BoundFace;
 import dev.ifsoulswirelesssurge.surge.WirelessSurgeBlockEntity;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -63,23 +66,35 @@ public class SoulLinkerItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    private static Component toggle(ServerLevel level, ItemStack stack, BoundFace face) {
+    /** The selected surge, or the message explaining why there is none usable. */
+    private record Selection(@Nullable WirelessSurgeBlockEntity surge, @Nullable Component problem) {
+    }
+
+    private static Selection resolve(ServerLevel level, ItemStack stack) {
         GlobalPos selected = selected(stack);
         if (selected == null) {
-            return Component.translatable(MSG + "no_selection");
+            return new Selection(null, Component.translatable(MSG + "no_selection"));
         }
         if (!selected.dimension().equals(level.dimension())) {
-            return Component.translatable(MSG + "other_dimension");
+            return new Selection(null, Component.translatable(MSG + "other_dimension"));
         }
         BlockPos surgePos = selected.pos();
         if (!level.isLoaded(surgePos)) {
-            return Component.translatable(MSG + "surge_unloaded", pos(surgePos));
+            return new Selection(null, Component.translatable(MSG + "surge_unloaded", pos(surgePos)));
         }
         if (!(level.getBlockEntity(surgePos) instanceof WirelessSurgeBlockEntity surge)) {
             stack.remove(ModDataComponents.SELECTED_SURGE.get());
-            return Component.translatable(MSG + "surge_missing", pos(surgePos));
+            return new Selection(null, Component.translatable(MSG + "surge_missing", pos(surgePos)));
         }
-        WirelessSurgeBlockEntity.ToggleOutcome outcome = surge.toggle(level, face);
+        return new Selection(surge, null);
+    }
+
+    private static Component toggle(ServerLevel level, ItemStack stack, BoundFace face) {
+        Selection selection = resolve(level, stack);
+        if (selection.surge() == null) {
+            return selection.problem();
+        }
+        WirelessSurgeBlockEntity.ToggleOutcome outcome = selection.surge().toggle(level, face);
         Component target = Component.translatable(MSG + "face",
                 Component.translatable(MSG + "dir." + face.face().getSerializedName()),
                 level.getBlockState(face.pos()).getBlock().getName());
@@ -92,6 +107,47 @@ public class SoulLinkerItem extends Item {
             case OCCUPIED -> Component.translatable(MSG + "occupied", pos(outcome.occupant()));
             case NO_CAPACITY -> Component.translatable(MSG + "no_capacity", outcome.capacity());
         };
+    }
+
+    /** Ctrl-right-click: bind every free face of the block, or unbind them all if none is left to bind. */
+    public static void bindAll(ServerPlayer player, ItemStack stack, BlockPos target, Direction clickedFace) {
+        ServerLevel level = player.serverLevel();
+        if (level.getBlockEntity(target) instanceof WirelessSurgeBlockEntity) {
+            return; // ctrl-click on a surge does nothing special
+        }
+        Selection selection = resolve(level, stack);
+        if (selection.surge() == null) {
+            tell(player, selection.problem());
+            return;
+        }
+        WirelessSurgeBlockEntity.BulkOutcome outcome = selection.surge().bindAll(level, target, clickedFace);
+        Component block = level.getBlockState(target).getBlock().getName();
+        if (outcome.refused() == BindRules.Result.CANT_ACCELERATE) {
+            tell(player, Component.translatable(MSG + "cant_accelerate"));
+            return;
+        }
+        if (outcome.refused() == BindRules.Result.TOO_FAR) {
+            tell(player, Component.translatable(MSG + "too_far", outcome.distance(), outcome.range()));
+            return;
+        }
+        MutableComponent message;
+        if (outcome.unbound() > 0) {
+            message = Component.translatable(MSG + "all_unbound", outcome.unbound(), block, outcome.used(), outcome.capacity());
+        } else if (outcome.bound() > 0) {
+            message = Component.translatable(MSG + "all_bound", outcome.bound(), block, outcome.used(), outcome.capacity());
+        } else {
+            message = Component.translatable(MSG + "all_none", block);
+        }
+        if (outcome.occupied() > 0) {
+            message.append(Component.translatable(MSG + "skip_occupied", outcome.occupied()));
+        }
+        if (outcome.physicalSurge() > 0) {
+            message.append(Component.translatable(MSG + "skip_physical", outcome.physicalSurge()));
+        }
+        if (outcome.noCapacity() > 0) {
+            message.append(Component.translatable(MSG + "skip_capacity", outcome.noCapacity()));
+        }
+        tell(player, message);
     }
 
     private static void tell(@Nullable Player player, Component message) {
@@ -117,6 +173,8 @@ public class SoulLinkerItem extends Item {
         tooltip.add(Component.translatable("tooltip." + IFSoulsWirelessSurge.MOD_ID + ".linker.usage1")
                 .withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("tooltip." + IFSoulsWirelessSurge.MOD_ID + ".linker.usage2")
+                .withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("tooltip." + IFSoulsWirelessSurge.MOD_ID + ".linker.usage3")
                 .withStyle(ChatFormatting.DARK_GRAY));
     }
 }

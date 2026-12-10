@@ -166,6 +166,56 @@ public final class WirelessSurgeGameTests {
         helper.succeed();
     }
 
+    // ---- bind all (ctrl-click) ------------------------------------------------------------------
+
+    @GameTest(template = FIELD)
+    public static void bindAllTakesEveryFreeFaceAndClearsOnSecondClick(GameTestHelper helper) {
+        WirelessSurgeBlockEntity surge = surge(helper, SURGE, 6);
+        WirelessSurgeBlockEntity other = surge(helper, new BlockPos(1, 1, 5), 1);
+        helper.setBlock(FURNACE, Blocks.FURNACE);
+        expect(helper, BindRules.Result.BOUND, bind(helper, other, FURNACE, Direction.NORTH));
+        helper.setBlock(FURNACE.east(), physicalSurge(Direction.EAST));
+        BlockPos target = helper.absolutePos(FURNACE);
+
+        WirelessSurgeBlockEntity.BulkOutcome first = surge.bindAll(helper.getLevel(), target, Direction.UP);
+        helper.assertTrue(first.bound() == 4 && first.occupied() == 1 && first.physicalSurge() == 1
+                        && first.unbound() == 0 && first.refused() == null,
+                "first click: bound " + first.bound() + ", occupied " + first.occupied() + ", physical " + first.physicalSurge());
+        helper.assertTrue(surge.bindings().size() == 4, "expected 4 bindings");
+        helper.assertTrue(!surge.isBound(face(helper, FURNACE, Direction.NORTH))
+                && !surge.isBound(face(helper, FURNACE, Direction.EAST)), "took a skipped face");
+
+        WirelessSurgeBlockEntity.BulkOutcome second = surge.bindAll(helper.getLevel(), target, Direction.UP);
+        helper.assertTrue(second.bound() == 0 && second.unbound() == 4, "second click should unbind all 4");
+        helper.assertTrue(surge.bindings().isEmpty(), "bindings left after unbind-all");
+        helper.assertTrue(other.isBound(face(helper, FURNACE, Direction.NORTH)), "other surge's face was touched");
+        helper.succeed();
+    }
+
+    @GameTest(template = FIELD)
+    public static void bindAllStopsAtCapacityClickedFaceFirst(GameTestHelper helper) {
+        WirelessSurgeBlockEntity surge = surge(helper, SURGE, 2);
+        helper.setBlock(FURNACE, Blocks.FURNACE);
+        BlockPos target = helper.absolutePos(FURNACE);
+        WirelessSurgeBlockEntity.BulkOutcome first = surge.bindAll(helper.getLevel(), target, Direction.SOUTH);
+        helper.assertTrue(first.bound() == 2 && first.noCapacity() == 4, "expected 2 bound, 4 left out");
+        helper.assertTrue(surge.bindings().getFirst().face().face() == Direction.SOUTH, "clicked face not bound first");
+        WirelessSurgeBlockEntity.BulkOutcome second = surge.bindAll(helper.getLevel(), target, Direction.SOUTH);
+        helper.assertTrue(second.unbound() == 2 && surge.bindings().isEmpty(), "second click should clear the block");
+        helper.succeed();
+    }
+
+    @GameTest(template = FIELD)
+    public static void bindAllRefusesSurges(GameTestHelper helper) {
+        WirelessSurgeBlockEntity surge = surge(helper, SURGE, 6);
+        BlockPos physical = new BlockPos(5, 1, 5);
+        helper.setBlock(physical, physicalSurge(Direction.UP));
+        WirelessSurgeBlockEntity.BulkOutcome outcome = surge.bindAll(helper.getLevel(), helper.absolutePos(physical), Direction.UP);
+        helper.assertTrue(outcome.refused() == BindRules.Result.CANT_ACCELERATE && surge.bindings().isEmpty(),
+                "a Soul Surge got bound");
+        helper.succeed();
+    }
+
     // ---- face occupancy ---------------------------------------------------------------------------
 
     @GameTest(template = FIELD)

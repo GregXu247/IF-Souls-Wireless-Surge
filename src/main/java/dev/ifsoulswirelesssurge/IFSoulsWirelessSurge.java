@@ -1,6 +1,7 @@
 package dev.ifsoulswirelesssurge;
 
 import com.mojang.logging.LogUtils;
+import dev.ifsoulswirelesssurge.network.BindAllPayload;
 import dev.ifsoulswirelesssurge.registry.ModBlockEntities;
 import dev.ifsoulswirelesssurge.registry.ModBlocks;
 import dev.ifsoulswirelesssurge.registry.ModCreativeTabs;
@@ -12,6 +13,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.slf4j.Logger;
 
 @Mod(IFSoulsWirelessSurge.MOD_ID)
@@ -27,6 +29,11 @@ public final class IFSoulsWirelessSurge {
         ModCreativeTabs.TABS.register(modBus);
         ModDataComponents.COMPONENTS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
+        modBus.addListener(IFSoulsWirelessSurge::registerPayloads);
+    }
+
+    private static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToServer(BindAllPayload.TYPE, BindAllPayload.STREAM_CODEC, BindAllPayload::handle);
     }
 
     public static ResourceLocation id(String path) {

@@ -5,12 +5,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.ifsoulswirelesssurge.IFSoulsWirelessSurge;
 import dev.ifsoulswirelesssurge.linker.SoulLinkerItem;
+import dev.ifsoulswirelesssurge.network.BindAllPayload;
 import dev.ifsoulswirelesssurge.registry.ModItems;
 import dev.ifsoulswirelesssurge.surge.BindingStatus;
 import dev.ifsoulswirelesssurge.surge.ClientSurgeTracker;
 import dev.ifsoulswirelesssurge.surge.WirelessSurgeBlockEntity;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -19,14 +21,19 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Matrix4f;
 
 /**
@@ -53,6 +60,25 @@ public final class ClientGameEvents {
             }
         }
         return null;
+    }
+
+    /**
+     * Ctrl-right-click with a soul linker on a block (not a wireless surge): bind all its faces. Ctrl is
+     * client-only, so cancel the normal use and ask the server via {@link BindAllPayload}.
+     */
+    @SubscribeEvent
+    static void bindAllOnCtrlClick(InputEvent.InteractionKeyMappingTriggered event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!event.isUseItem() || !Screen.hasControlDown() || minecraft.player == null || minecraft.level == null
+                || !(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK
+                || !minecraft.player.getItemInHand(event.getHand()).is(ModItems.SOUL_LINKER.get())
+                || minecraft.level.getBlockEntity(hit.getBlockPos()) instanceof WirelessSurgeBlockEntity) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setSwingHand(true);
+        PacketDistributor.sendToServer(new BindAllPayload(hit.getBlockPos(), hit.getDirection(),
+                event.getHand() == InteractionHand.MAIN_HAND));
     }
 
     @SubscribeEvent

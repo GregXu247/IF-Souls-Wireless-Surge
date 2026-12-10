@@ -2,7 +2,6 @@
   "block.ifsouls_wireless_surge.wireless_soul_surge": "无线灵魂促速器",
   "item.ifsouls_wireless_surge.soul_linker": "灵魂链接器",
   "itemGroup.ifsouls_wireless_surge": "工业先锋：无线灵魂促速器",
-
   "message.ifsouls_wireless_surge.selected": "已选中位于 %s 的无线灵魂促速器",
   "message.ifsouls_wireless_surge.no_selection": "先潜行右键一台无线灵魂促速器选中它",
   "message.ifsouls_wireless_surge.other_dimension": "选中的无线灵魂促速器在另一个维度",
@@ -16,6 +15,12 @@
   "message.ifsouls_wireless_surge.too_far": "太远了：相距 %s 格，上限 %s 格",
   "message.ifsouls_wireless_surge.occupied": "这个面已被位于 %s 的无线灵魂促速器绑定",
   "message.ifsouls_wireless_surge.no_capacity": "装的 %s 个灵魂促速器都用上了：多放几个才能再绑",
+  "message.ifsouls_wireless_surge.all_bound": "已绑定%2$s的 %1$s 个面（已用 %3$s/%4$s 个促速器）",
+  "message.ifsouls_wireless_surge.all_unbound": "已解绑%2$s的 %1$s 个面（已用 %3$s/%4$s 个促速器）",
+  "message.ifsouls_wireless_surge.all_none": "%s没有能绑定的面",
+  "message.ifsouls_wireless_surge.skip_occupied": "；%s 个面已被别的无线促速器绑定",
+  "message.ifsouls_wireless_surge.skip_physical": "；%s 个面上已贴着灵魂促速器",
+  "message.ifsouls_wireless_surge.skip_capacity": "；%s 个面没绑：装的促速器不够",
   "message.ifsouls_wireless_surge.pos": "%s, %s, %s",
   "message.ifsouls_wireless_surge.dir.down": "底面",
   "message.ifsouls_wireless_surge.dir.up": "顶面",
@@ -23,12 +28,11 @@
   "message.ifsouls_wireless_surge.dir.south": "南面",
   "message.ifsouls_wireless_surge.dir.west": "西面",
   "message.ifsouls_wireless_surge.dir.east": "东面",
-
   "tooltip.ifsouls_wireless_surge.linker.none": "未选中无线灵魂促速器",
   "tooltip.ifsouls_wireless_surge.linker.selected": "已选中：%s（%s）",
   "tooltip.ifsouls_wireless_surge.linker.usage1": "潜行右键无线灵魂促速器：选中它",
   "tooltip.ifsouls_wireless_surge.linker.usage2": "右键方块的某个面：绑定，再点一次解绑",
-
+  "tooltip.ifsouls_wireless_surge.linker.usage3": "Ctrl+右键方块：绑定它所有的面，再点一次全部解绑",
   "gui.ifsouls_wireless_surge.surges": "灵魂促速器：%s",
   "gui.ifsouls_wireless_surge.bound": "已绑定的面：%s / %s",
   "gui.ifsouls_wireless_surge.empty": "用灵魂链接器绑定机器的面",
@@ -36,7 +40,6 @@
   "gui.ifsouls_wireless_surge.status.active": "加速中",
   "gui.ifsouls_wireless_surge.status.blocked": "暂停：这个面上贴着灵魂促速器，以它为准",
   "gui.ifsouls_wireless_surge.status.idle": "暂停：没有魂、超出距离、未加载或没有可加速的东西",
-
   "ifsouls_wireless_surge.configuration.title": "工业先锋：无线灵魂促速器",
   "ifsouls_wireless_surge.configuration.wirelessSurge": "无线灵魂促速器",
   "ifsouls_wireless_surge.configuration.range": "距离"
