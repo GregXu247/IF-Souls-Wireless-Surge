@@ -13,7 +13,9 @@ import dev.ifsoulswirelesssurge.surge.WirelessSurgeBlockEntity;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
@@ -39,12 +41,14 @@ import org.joml.Matrix4f;
 /**
  * Face overlay while a soul linker is held (purple = accelerating, red = a physical Soul Surge has
  * priority, grey = paused; the selected surge's faces brighter) and soul particles on accelerating
- * faces (always, at IF Souls' pipe particle rate).
+ * faces (always, a fraction of IF Souls' pipe particle rate).
  */
 @EventBusSubscriber(modid = IFSoulsWirelessSurge.MOD_ID, value = Dist.CLIENT)
 public final class ClientGameEvents {
     private static final double OVERLAY_DISTANCE = 128;
     private static final double PARTICLE_DISTANCE = 48;
+    /** Share of IF Souls' pipe particle rate per bound face and tick (pipes: 0.1 by default). */
+    private static final double PARTICLE_RATE = 0.4;
     private static final float SELECTED_ALPHA = 0.45F;
     private static final float OTHER_ALPHA = 0.16F;
     private static final float EPSILON = 0.004F;
@@ -158,8 +162,10 @@ public final class ClientGameEvents {
         if (level == null || player == null || minecraft.isPaused()) {
             return;
         }
-        double chance = IFSoulsClient.SOUL_PIPES_PARTICLES;
-        if (chance <= 0) {
+        ParticleStatus setting = minecraft.options.particles().get();
+        double chance = IFSoulsClient.SOUL_PIPES_PARTICLES * PARTICLE_RATE
+                * (setting == ParticleStatus.DECREASED ? 0.5 : 1);
+        if (chance <= 0 || setting == ParticleStatus.MINIMAL) {
             return;
         }
         RandomSource random = level.random;
@@ -172,23 +178,33 @@ public final class ClientGameEvents {
                         || !binding.face().pos().closerToCenterThan(player.position(), PARTICLE_DISTANCE)) {
                     continue;
                 }
-                soulParticle(level, random, binding.face().pos(), binding.face().face());
+                soulParticle(minecraft, random, binding.face().pos(), binding.face().face());
             }
         }
     }
 
-    /** A sculk soul drifting out of {@code face}, like the ones IF Souls' pipes emit. */
-    private static void soulParticle(ClientLevel level, RandomSource random, BlockPos pos, Direction face) {
+    /**
+     * A small sculk soul that seeps out of {@code face} like smoke: starts on the surface, drifts a
+     * fraction of a block outwards (and a touch upwards) and fades out quickly. The vanilla soul
+     * particle lives up to 44 ticks and its sprite sequence ends faded, so a short lifetime both keeps
+     * it close to the face and plays the fade sooner.
+     */
+    private static void soulParticle(Minecraft minecraft, RandomSource random, BlockPos pos, Direction face) {
         Vec3 normal = Vec3.atLowerCornerOf(face.getNormal());
-        Vec3 centre = Vec3.atCenterOf(pos).add(normal.scale(0.55));
-        double u = (random.nextDouble() - 0.5) * 0.8;
-        double v = (random.nextDouble() - 0.5) * 0.8;
+        Vec3 centre = Vec3.atCenterOf(pos).add(normal.scale(0.52));
+        double u = (random.nextDouble() - 0.5) * 0.7;
+        double v = (random.nextDouble() - 0.5) * 0.7;
         Vec3 spot = switch (face.getAxis()) {
             case X -> centre.add(0, u, v);
             case Y -> centre.add(u, 0, v);
             case Z -> centre.add(u, v, 0);
         };
-        Vec3 velocity = normal.scale(1 / 12.0);
-        level.addParticle(ParticleTypes.SCULK_SOUL, spot.x, spot.y, spot.z, velocity.x, velocity.y, velocity.z);
+        Vec3 velocity = normal.scale(0.012 + random.nextDouble() * 0.008).add(0, 0.004, 0);
+        Particle particle = minecraft.particleEngine.createParticle(ParticleTypes.SCULK_SOUL,
+                spot.x, spot.y, spot.z, velocity.x, velocity.y, velocity.z);
+        if (particle != null) {
+            particle.setLifetime(12 + random.nextInt(9));
+            particle.scale(0.7F);
+        }
     }
 }
