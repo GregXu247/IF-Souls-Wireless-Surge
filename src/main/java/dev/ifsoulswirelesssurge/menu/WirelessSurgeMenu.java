@@ -38,7 +38,15 @@ public class WirelessSurgeMenu extends AbstractContainerMenu {
         super(ModMenus.WIRELESS_SURGE.get(), containerId);
         this.pos = pos;
         this.access = ContainerLevelAccess.create(inventory.player.level(), pos);
-        addSlot(new SlotItemHandler(surges, 0, SURGE_SLOT_X, SURGE_SLOT_Y));
+        addSlot(new SlotItemHandler(surges, 0, SURGE_SLOT_X, SURGE_SLOT_Y) {
+            @Override
+            public void setChanged() {
+                super.setChanged();
+                if (getItemHandler() instanceof WirelessSurgeBlockEntity.SurgeSlot slot) {
+                    slot.changedInPlace();
+                }
+            }
+        });
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, INVENTORY_Y + row * 18));

@@ -6,6 +6,7 @@ import com.hrznstudio.titanium.block.RotatableBlock;
 import com.hrznstudio.titanium.block_network.NetworkManager;
 import com.hrznstudio.titanium.block_network.element.NetworkElement;
 import dev.ifsoulswirelesssurge.IFSoulsWirelessSurge;
+import dev.ifsoulswirelesssurge.menu.WirelessSurgeMenu;
 import dev.ifsoulswirelesssurge.registry.ModBlocks;
 import dev.ifsoulswirelesssurge.surge.BindRules;
 import dev.ifsoulswirelesssurge.surge.BindingStatus;
@@ -17,11 +18,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -137,6 +141,28 @@ public final class WirelessSurgeGameTests {
         // the released faces are free for another surge again
         expect(helper, BindRules.Result.BOUND, bind(helper, other, FURNACE, Direction.SOUTH));
         expect(helper, BindRules.Result.OCCUPIED, bind(helper, other, FURNACE, Direction.UP));
+        helper.succeed();
+    }
+
+    @GameTest(template = FIELD)
+    public static void shiftClickingSurgesOutUnbinds(GameTestHelper helper) {
+        WirelessSurgeBlockEntity surge = surge(helper, SURGE, 3);
+        helper.setBlock(FURNACE, Blocks.FURNACE);
+        expect(helper, BindRules.Result.BOUND, bind(helper, surge, FURNACE, Direction.UP));
+        expect(helper, BindRules.Result.BOUND, bind(helper, surge, FURNACE, Direction.NORTH));
+        expect(helper, BindRules.Result.BOUND, bind(helper, surge, FURNACE, Direction.SOUTH));
+        // inventory full of dirt except one stack of 63 surges: shift-click moves exactly one surge,
+        // shrinking the surge slot's stack in place (no setStackInSlot)
+        Player player = FakePlayerFactory.get(helper.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "surge_test"));
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.items.size(); i++) {
+            inventory.items.set(i, new ItemStack(Items.DIRT, 64));
+        }
+        inventory.items.set(9, new ItemStack(IndustrialForegoingSouls.SOUL_SURGE_BLOCK.asItem(), 63));
+        WirelessSurgeMenu menu = new WirelessSurgeMenu(0, inventory, surge);
+        menu.quickMoveStack(player, 0);
+        helper.assertTrue(surge.surgeCount() == 2, "expected 2 surges left, got " + surge.surgeCount());
+        helper.assertTrue(surge.bindings().size() == 2, "bindings not trimmed: " + surge.bindings().size());
         helper.succeed();
     }
 

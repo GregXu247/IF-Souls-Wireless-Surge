@@ -16,3 +16,4 @@
 # Claude Code per-user state
 /.claude/settings.local.json
 /.claude/worktrees/
+__pycache__/

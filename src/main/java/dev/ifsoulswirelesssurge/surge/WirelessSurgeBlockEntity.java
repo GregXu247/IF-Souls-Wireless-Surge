@@ -76,6 +76,14 @@ public class WirelessSurgeBlockEntity extends BlockEntity implements MenuProvide
         public int getSlotLimit(int slot) {
             return MAX_SURGES;
         }
+
+        /**
+         * Container code grows/shrinks the slot's stack in place and only calls {@code Slot.setChanged()},
+         * which never reaches {@link #onContentsChanged}; the menu slot forwards it here.
+         */
+        public void changedInPlace() {
+            onContentsChanged(0);
+        }
     }
 
     public static boolean isSoulSurge(ItemStack stack) {
@@ -98,17 +106,25 @@ public class WirelessSurgeBlockEntity extends BlockEntity implements MenuProvide
         if (level == null || level.isClientSide) {
             return;
         }
-        // Taking surges out drops the newest bindings first.
-        int capacity = surgeCount();
-        if (bindings.size() > capacity && level instanceof ServerLevel serverLevel) {
-            FaceClaims claims = FaceClaims.get(serverLevel);
-            while (bindings.size() > capacity) {
-                Binding removed = bindings.removeLast();
-                claims.release(removed.face, worldPosition);
-            }
+        if (level instanceof ServerLevel serverLevel) {
+            trimToCapacity(serverLevel);
         }
         setChanged();
         sync();
+    }
+
+    /** Taking surges out drops the newest bindings first. Returns whether any binding was dropped. */
+    private boolean trimToCapacity(ServerLevel level) {
+        int capacity = surgeCount();
+        if (bindings.size() <= capacity) {
+            return false;
+        }
+        FaceClaims claims = FaceClaims.get(level);
+        while (bindings.size() > capacity) {
+            Binding removed = bindings.removeLast();
+            claims.release(removed.face, worldPosition);
+        }
+        return true;
     }
 
     // ---- bindings ---------------------------------------------------------------------------------
@@ -298,8 +314,9 @@ public class WirelessSurgeBlockEntity extends BlockEntity implements MenuProvide
             claims.claim(binding.face, worldPosition);
             return false;
         });
-        if (dropped) {
+        if (trimToCapacity(level) || dropped) {
             setChanged();
+            sync();
         }
     }
 
@@ -355,7 +372,9 @@ public class WirelessSurgeBlockEntity extends BlockEntity implements MenuProvide
                 CompoundTag compound = (CompoundTag) entry;
                 Binding binding = new Binding(BoundFace.load(compound));
                 binding.tickingTime = compound.getInt("Time");
-                binding.status = BindingStatus.byId(compound.getByte("Status"));
+                if (compound.contains("Status", Tag.TAG_BYTE)) {
+                    binding.status = BindingStatus.byId(compound.getByte("Status"));
+                }
                 bindings.add(binding);
             }
         }
