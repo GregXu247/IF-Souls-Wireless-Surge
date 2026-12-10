@@ -17,7 +17,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Wireless Soul Surge block. Connects to soul pipes on every side (Titanium's
@@ -25,6 +29,12 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class WirelessSurgeBlock extends BaseEntityBlock implements INetworkDirectionalConnection {
     public static final MapCodec<WirelessSurgeBlock> CODEC = simpleCodec(WirelessSurgeBlock::new);
+    /** Casing, emitter plate + crystal, and the four corner prongs (matches the block model). */
+    private static final VoxelShape SHAPE = Shapes.or(
+            box(0, 0, 0, 16, 12, 16),
+            box(4, 12, 4, 12, 16, 12),
+            box(1, 12, 1, 3, 16, 3), box(13, 12, 1, 15, 16, 3),
+            box(1, 12, 13, 3, 16, 15), box(13, 12, 13, 15, 16, 15));
 
     public WirelessSurgeBlock(Properties properties) {
         super(properties);
@@ -38,6 +48,11 @@ public class WirelessSurgeBlock extends BaseEntityBlock implements INetworkDirec
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
     }
 
     @Nullable
