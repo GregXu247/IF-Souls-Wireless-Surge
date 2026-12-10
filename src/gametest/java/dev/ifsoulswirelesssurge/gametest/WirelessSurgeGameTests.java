@@ -110,6 +110,29 @@ public final class WirelessSurgeGameTests {
                 .thenSucceed();
     }
 
+    @GameTest(template = FIELD, timeoutTicks = 40)
+    public static void adjacentWirelessSurgesShareOneNetwork(GameTestHelper helper) {
+        // pipe - wireless - wireless - pipe in a row: one soul network end to end
+        BlockPos pipeA = new BlockPos(1, 1, 3);
+        BlockPos first = new BlockPos(2, 1, 3);
+        BlockPos second = new BlockPos(3, 1, 3);
+        BlockPos pipeB = new BlockPos(4, 1, 3);
+        helper.setBlock(pipeA, IndustrialForegoingSouls.SOUL_PIPE_BLOCK.getBlock());
+        surge(helper, first, 1);
+        surge(helper, second, 1);
+        helper.setBlock(pipeB, IndustrialForegoingSouls.SOUL_PIPE_BLOCK.getBlock());
+        helper.startSequence()
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    SoulNetwork network = network(helper, pipeA);
+                    helper.assertTrue(network == network(helper, first) && network == network(helper, second)
+                            && network == network(helper, pipeB), "the row is not one network");
+                    addSouls(helper, pipeB, 16); // 4 elements x 4
+                    helper.assertTrue(souls(helper, pipeA) == 16, "souls not shared across the row");
+                })
+                .thenSucceed();
+    }
+
     // ---- capacity ---------------------------------------------------------------------------------
 
     @GameTest(template = FIELD)
