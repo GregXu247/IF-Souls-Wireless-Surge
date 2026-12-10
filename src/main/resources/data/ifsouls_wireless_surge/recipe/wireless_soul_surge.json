@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "CCC",
+    "ENE",
+    " S "
+  ],
+  "key": {
+    "C": { "item": "minecraft:end_crystal" },
+    "E": { "item": "minecraft:ender_eye" },
+    "N": { "item": "minecraft:nether_star" },
+    "S": { "item": "industrialforegoingsouls:soul_surge" }
+  },
+  "result": { "id": "ifsouls_wireless_surge:wireless_soul_surge", "count": 1 }
+}

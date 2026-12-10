@@ -1,0 +1,43 @@
+{
+  "block.ifsouls_wireless_surge.wireless_soul_surge": "Wireless Soul Surge",
+  "item.ifsouls_wireless_surge.soul_linker": "Soul Linker",
+  "itemGroup.ifsouls_wireless_surge": "IF Souls Wireless Surge",
+
+  "message.ifsouls_wireless_surge.selected": "Selected the Wireless Soul Surge at %s",
+  "message.ifsouls_wireless_surge.no_selection": "Sneak-right-click a Wireless Soul Surge first to select it",
+  "message.ifsouls_wireless_surge.other_dimension": "The selected Wireless Soul Surge is in another dimension",
+  "message.ifsouls_wireless_surge.surge_unloaded": "The selected Wireless Soul Surge at %s is not loaded",
+  "message.ifsouls_wireless_surge.surge_missing": "The Wireless Soul Surge at %s is gone; selection cleared",
+  "message.ifsouls_wireless_surge.face": "%2$s (%1$s)",
+  "message.ifsouls_wireless_surge.bound": "Bound %s (%s/%s Soul Surges in use)",
+  "message.ifsouls_wireless_surge.bound_blocked": "Bound %s (%s/%s in use), paused: a Soul Surge on this face takes priority",
+  "message.ifsouls_wireless_surge.unbound": "Unbound %s (%s/%s Soul Surges in use)",
+  "message.ifsouls_wireless_surge.cant_accelerate": "This block can't be accelerated",
+  "message.ifsouls_wireless_surge.too_far": "Too far: %s blocks away, the limit is %s",
+  "message.ifsouls_wireless_surge.occupied": "This face is already bound to the Wireless Soul Surge at %s",
+  "message.ifsouls_wireless_surge.no_capacity": "All %s installed Soul Surges are in use: add more to bind another face",
+  "message.ifsouls_wireless_surge.pos": "%s, %s, %s",
+  "message.ifsouls_wireless_surge.dir.down": "bottom",
+  "message.ifsouls_wireless_surge.dir.up": "top",
+  "message.ifsouls_wireless_surge.dir.north": "north side",
+  "message.ifsouls_wireless_surge.dir.south": "south side",
+  "message.ifsouls_wireless_surge.dir.west": "west side",
+  "message.ifsouls_wireless_surge.dir.east": "east side",
+
+  "tooltip.ifsouls_wireless_surge.linker.none": "No Wireless Soul Surge selected",
+  "tooltip.ifsouls_wireless_surge.linker.selected": "Selected: %s (%s)",
+  "tooltip.ifsouls_wireless_surge.linker.usage1": "Sneak-right-click a Wireless Soul Surge to select it",
+  "tooltip.ifsouls_wireless_surge.linker.usage2": "Right-click a block face to bind it, again to unbind",
+
+  "gui.ifsouls_wireless_surge.surges": "Soul Surges: %s",
+  "gui.ifsouls_wireless_surge.bound": "Bound faces: %s / %s",
+  "gui.ifsouls_wireless_surge.empty": "Bind faces with a Soul Linker",
+  "gui.ifsouls_wireless_surge.unloaded": "(not loaded)",
+  "gui.ifsouls_wireless_surge.status.active": "Accelerating",
+  "gui.ifsouls_wireless_surge.status.blocked": "Paused: a Soul Surge on this face takes priority",
+  "gui.ifsouls_wireless_surge.status.idle": "Paused: no souls, out of range, unloaded or nothing to accelerate",
+
+  "ifsouls_wireless_surge.configuration.title": "IF Souls Wireless Surge",
+  "ifsouls_wireless_surge.configuration.wirelessSurge": "Wireless Soul Surge",
+  "ifsouls_wireless_surge.configuration.range": "Range"
+}

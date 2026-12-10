@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": { "layer0": "ifsouls_wireless_surge:item/soul_linker" }
+}
