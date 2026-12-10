@@ -183,13 +183,13 @@ def animated(frame_fn):
     return sheet
 
 
-# '.' empty (outlined when next to the sprite), ',' empty and never outlined (gap between prongs and pearl)
+# '.' empty (outlined when next to the sprite), ',' empty and never outlined (gap between prongs and flame)
 LINKER = [
-    "................",
-    ".........A,,PP..",
-    "........AD,PWPo.",
-    "........AD,PPod.",
-    "........AD,,od..",
+    "...........c....",
+    ".........A,ce...",
+    "........AD,cewc.",
+    "........AD,cwwe.",
+    "........AD,,ceq.",
     "........AD,,,,B.",
     "........ABBBBBD.",
     ".......SSDDDDD..",
@@ -205,9 +205,9 @@ LINKER = [
 
 
 def linker():
-    """Soul Linker: tuning-fork wand, sculk grip with soul LEDs, a purple pearl held between the prongs."""
+    """Soul Linker: tuning-fork wand, sculk grip with soul LEDs, a sculk soul flame held between the prongs."""
     cols = {'A': G_HI, 'B': G_HI, 'S': G_HI, 'H': G_HI, 'D': G_DK2, 'g': SC_BG2, 'c': CY,
-            'P': P_LT, 'W': P_HI, 'o': P_MD, 'd': P_DK}
+            'e': (110, 255, 250, 255), 'w': (230, 255, 255, 255), 'q': (0, 120, 130, 255)}
     im = new()
     for y, row in enumerate(LINKER):
         for x, ch in enumerate(row):
