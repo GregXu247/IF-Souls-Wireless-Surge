@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -23,7 +22,7 @@ public final class FaceClaims extends SavedData {
     private final Map<BoundFace, BlockPos> owners = new HashMap<>();
 
     public static FaceClaims get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new Factory<>(FaceClaims::new, FaceClaims::load), NAME);
+        return level.getDataStorage().computeIfAbsent(FaceClaims::load, FaceClaims::new, NAME);
     }
 
     @Nullable
@@ -46,7 +45,7 @@ public final class FaceClaims extends SavedData {
         }
     }
 
-    private static FaceClaims load(CompoundTag tag, HolderLookup.Provider registries) {
+    private static FaceClaims load(CompoundTag tag) {
         FaceClaims claims = new FaceClaims();
         for (Tag entry : tag.getList("Claims", Tag.TAG_COMPOUND)) {
             CompoundTag compound = (CompoundTag) entry;
@@ -56,7 +55,7 @@ public final class FaceClaims extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    public CompoundTag save(CompoundTag tag) {
         ListTag list = new ListTag();
         owners.forEach((face, owner) -> {
             CompoundTag compound = face.save(new CompoundTag());

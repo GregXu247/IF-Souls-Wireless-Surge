@@ -1,7 +1,6 @@
 package dev.ifsoulswirelesssurge.linker;
 
 import dev.ifsoulswirelesssurge.IFSoulsWirelessSurge;
-import dev.ifsoulswirelesssurge.registry.ModDataComponents;
 import dev.ifsoulswirelesssurge.surge.BindRules;
 import dev.ifsoulswirelesssurge.surge.BoundFace;
 import dev.ifsoulswirelesssurge.surge.WirelessSurgeBlockEntity;
@@ -11,6 +10,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -35,9 +36,25 @@ public class SoulLinkerItem extends Item {
         super(properties);
     }
 
+    private static final String SELECTED_TAG = "SelectedSurge";
+
+    /** The wireless surge this linker has selected (stored in the stack's NBT). */
     @Nullable
     public static GlobalPos selected(ItemStack stack) {
-        return stack.get(ModDataComponents.SELECTED_SURGE.get());
+        CompoundTag tag = stack.getTag();
+        if (tag == null || !tag.contains(SELECTED_TAG)) {
+            return null;
+        }
+        return GlobalPos.CODEC.parse(NbtOps.INSTANCE, tag.get(SELECTED_TAG)).result().orElse(null);
+    }
+
+    private static void select(ItemStack stack, GlobalPos pos) {
+        GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, pos).result()
+                .ifPresent(nbt -> stack.getOrCreateTag().put(SELECTED_TAG, nbt));
+    }
+
+    private static void clearSelection(ItemStack stack) {
+        stack.removeTagKey(SELECTED_TAG);
     }
 
     @Override
@@ -58,7 +75,7 @@ public class SoulLinkerItem extends Item {
             return InteractionResult.SUCCESS;
         }
         if (onSurge) {
-            stack.set(ModDataComponents.SELECTED_SURGE.get(), GlobalPos.of(level.dimension(), clicked.immutable()));
+            select(stack, GlobalPos.of(level.dimension(), clicked.immutable()));
             tell(player, Component.translatable(MSG + "selected", pos(clicked)));
             return InteractionResult.SUCCESS;
         }
@@ -83,7 +100,7 @@ public class SoulLinkerItem extends Item {
             return new Selection(null, Component.translatable(MSG + "surge_unloaded", pos(surgePos)));
         }
         if (!(level.getBlockEntity(surgePos) instanceof WirelessSurgeBlockEntity surge)) {
-            stack.remove(ModDataComponents.SELECTED_SURGE.get());
+            clearSelection(stack);
             return new Selection(null, Component.translatable(MSG + "surge_missing", pos(surgePos)));
         }
         return new Selection(surge, null);
@@ -161,7 +178,7 @@ public class SoulLinkerItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         GlobalPos selected = selected(stack);
         if (selected == null) {
             tooltip.add(Component.translatable("tooltip." + IFSoulsWirelessSurge.MOD_ID + ".linker.none")

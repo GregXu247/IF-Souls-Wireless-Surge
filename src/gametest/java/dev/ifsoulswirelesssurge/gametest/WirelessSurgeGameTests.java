@@ -1,6 +1,6 @@
 package dev.ifsoulswirelesssurge.gametest;
 
-import com.buuz135.industrialforegoingsouls.IndustrialForegoingSouls;
+import com.buuz135.industrialforegoingsouls.block.tile.SoulLaserBaseBlockEntity;
 import com.buuz135.industrialforegoingsouls.block_network.SoulNetwork;
 import com.hrznstudio.titanium.block.RotatableBlock;
 import com.hrznstudio.titanium.block_network.NetworkManager;
@@ -12,7 +12,9 @@ import dev.ifsoulswirelesssurge.surge.BindRules;
 import dev.ifsoulswirelesssurge.surge.BindingStatus;
 import dev.ifsoulswirelesssurge.surge.BoundFace;
 import dev.ifsoulswirelesssurge.surge.FaceClaims;
+import dev.ifsoulswirelesssurge.surge.IFSouls;
 import dev.ifsoulswirelesssurge.surge.WirelessSurgeBlockEntity;
+import java.lang.reflect.Field;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,9 +27,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.common.util.FakePlayerFactory;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Wireless Soul Surge rules end to end with the real IF Souls / Titanium loaded. Dev-only source set:
@@ -92,7 +94,7 @@ public final class WirelessSurgeGameTests {
     public static void soulsComeFromAConnectedPipe(GameTestHelper helper) {
         WirelessSurgeBlockEntity surge = surge(helper, SURGE, 1);
         BlockPos pipe = SURGE.east();
-        helper.setBlock(pipe, IndustrialForegoingSouls.SOUL_PIPE_BLOCK.getBlock());
+        helper.setBlock(pipe, IFSouls.pipeBlock());
         furnace(helper, FURNACE);
         helper.startSequence()
                 .thenIdle(2)
@@ -100,35 +102,41 @@ public final class WirelessSurgeGameTests {
                     SoulNetwork network = network(helper, SURGE);
                     helper.assertTrue(network != null && network == network(helper, pipe),
                             "wireless surge and pipe are not one soul network");
-                    addSouls(helper, pipe, 8); // capacity 2 elements x 4
+                    addSouls(helper, pipe, 8);
                     expect(helper, BindRules.Result.BOUND, bind(helper, surge, FURNACE, Direction.UP));
                 })
                 .thenWaitUntil(() -> {
                     helper.assertTrue(smelted(helper, FURNACE) >= 1, "not accelerated");
-                    helper.assertTrue(souls(helper, pipe) == 7, "soul not taken from the pipe network");
+                    helper.assertTrue(souls(helper, pipe) == 7, "soul not taken from the laser base on the network");
                 })
                 .thenSucceed();
     }
 
     @GameTest(template = FIELD, timeoutTicks = 40)
     public static void adjacentWirelessSurgesShareOneNetwork(GameTestHelper helper) {
-        // pipe - wireless - wireless - pipe in a row: one soul network end to end
+        // pipe - wireless - wireless - pipe in a row: one soul network end to end (1.20.1 networks hold no
+        // souls themselves; the laser bases on them are the sources)
         BlockPos pipeA = new BlockPos(1, 1, 3);
         BlockPos first = new BlockPos(2, 1, 3);
         BlockPos second = new BlockPos(3, 1, 3);
         BlockPos pipeB = new BlockPos(4, 1, 3);
-        helper.setBlock(pipeA, IndustrialForegoingSouls.SOUL_PIPE_BLOCK.getBlock());
+        helper.setBlock(pipeA, IFSouls.pipeBlock());
         surge(helper, first, 1);
         surge(helper, second, 1);
-        helper.setBlock(pipeB, IndustrialForegoingSouls.SOUL_PIPE_BLOCK.getBlock());
+        helper.setBlock(pipeB, IFSouls.pipeBlock());
         helper.startSequence()
                 .thenIdle(2)
                 .thenExecute(() -> {
                     SoulNetwork network = network(helper, pipeA);
                     helper.assertTrue(network == network(helper, first) && network == network(helper, second)
                             && network == network(helper, pipeB), "the row is not one network");
-                    addSouls(helper, pipeB, 16); // 4 elements x 4
-                    helper.assertTrue(souls(helper, pipeA) == 16, "souls not shared across the row");
+                    addSouls(helper, pipeB, 16);
+                })
+                .thenWaitUntil(() -> {
+                    // the laser base under one end is a soul source for the whole row
+                    BlockPos base = helper.absolutePos(pipeB.below());
+                    helper.assertTrue(network(helper, pipeA).getSoulLaserDrills().stream()
+                            .anyMatch(element -> element.getPos().equals(base)), "laser base not on the row's network");
                 })
                 .thenSucceed();
     }
@@ -159,7 +167,7 @@ public final class WirelessSurgeGameTests {
         expect(helper, BindRules.Result.BOUND, bind(helper, surge, FURNACE, Direction.SOUTH));
         surge.surges().extractItem(0, 2, false);
         List<WirelessSurgeBlockEntity.Binding> left = surge.bindings();
-        helper.assertTrue(left.size() == 1 && left.getFirst().face().face() == Direction.UP,
+        helper.assertTrue(left.size() == 1 && left.get(0).face().face() == Direction.UP,
                 "expected only the first binding (top) to remain, got " + left.size());
         // the released faces are free for another surge again
         expect(helper, BindRules.Result.BOUND, bind(helper, other, FURNACE, Direction.SOUTH));
@@ -181,7 +189,7 @@ public final class WirelessSurgeGameTests {
         for (int i = 0; i < inventory.items.size(); i++) {
             inventory.items.set(i, new ItemStack(Items.DIRT, 64));
         }
-        inventory.items.set(9, new ItemStack(IndustrialForegoingSouls.SOUL_SURGE_BLOCK.asItem(), 63));
+        inventory.items.set(9, new ItemStack(IFSouls.surgeItem(), 63));
         WirelessSurgeMenu menu = new WirelessSurgeMenu(0, inventory, surge);
         menu.quickMoveStack(player, 0);
         helper.assertTrue(surge.surgeCount() == 2, "expected 2 surges left, got " + surge.surgeCount());
@@ -222,7 +230,7 @@ public final class WirelessSurgeGameTests {
         BlockPos target = helper.absolutePos(FURNACE);
         WirelessSurgeBlockEntity.BulkOutcome first = surge.bindAll(helper.getLevel(), target, Direction.SOUTH);
         helper.assertTrue(first.bound() == 2 && first.noCapacity() == 4, "expected 2 bound, 4 left out");
-        helper.assertTrue(surge.bindings().getFirst().face().face() == Direction.SOUTH, "clicked face not bound first");
+        helper.assertTrue(surge.bindings().get(0).face().face() == Direction.SOUTH, "clicked face not bound first");
         WirelessSurgeBlockEntity.BulkOutcome second = surge.bindAll(helper.getLevel(), target, Direction.SOUTH);
         helper.assertTrue(second.unbound() == 2 && surge.bindings().isEmpty(), "second click should clear the block");
         helper.succeed();
@@ -267,7 +275,7 @@ public final class WirelessSurgeGameTests {
         helper.destroyBlock(SURGE);
         helper.assertTrue(FaceClaims.get(helper.getLevel()).owner(face(helper, FURNACE, Direction.UP)) == null,
                 "claim survived the broken surge");
-        helper.assertItemEntityPresent(IndustrialForegoingSouls.SOUL_SURGE_BLOCK.asItem(), SURGE, 2);
+        helper.assertItemEntityPresent(IFSouls.surgeItem(), SURGE, 2);
         expect(helper, BindRules.Result.BOUND, bind(helper, second, FURNACE, Direction.UP));
         helper.succeed();
     }
@@ -350,28 +358,28 @@ public final class WirelessSurgeGameTests {
 
     private static WirelessSurgeBlockEntity surge(GameTestHelper helper, BlockPos rel, int surges) {
         helper.setBlock(rel, ModBlocks.WIRELESS_SURGE.get());
-        WirelessSurgeBlockEntity surge = helper.getBlockEntity(rel);
+        WirelessSurgeBlockEntity surge = (WirelessSurgeBlockEntity) helper.getBlockEntity(rel);
         if (surges > 0) {
-            surge.surges().setStackInSlot(0, new ItemStack(IndustrialForegoingSouls.SOUL_SURGE_BLOCK.asItem(), surges));
+            surge.surges().setStackInSlot(0, new ItemStack(IFSouls.surgeItem(), surges));
         }
         return surge;
     }
 
     private static BlockState physicalSurge(Direction facing) {
-        return IndustrialForegoingSouls.SOUL_SURGE_BLOCK.getBlock().defaultBlockState()
+        return IFSouls.surgeBlock().defaultBlockState()
                 .setValue(RotatableBlock.FACING_ALL, facing);
     }
 
     /** A lit furnace with enough raw iron and coal to run for the whole test. */
     private static void furnace(GameTestHelper helper, BlockPos rel) {
         helper.setBlock(rel, Blocks.FURNACE);
-        AbstractFurnaceBlockEntity furnace = helper.getBlockEntity(rel);
+        AbstractFurnaceBlockEntity furnace = (AbstractFurnaceBlockEntity) helper.getBlockEntity(rel);
         furnace.setItem(0, new ItemStack(Items.RAW_IRON, 16));
         furnace.setItem(1, new ItemStack(Items.COAL, 8));
     }
 
     private static int smelted(GameTestHelper helper, BlockPos rel) {
-        AbstractFurnaceBlockEntity furnace = helper.getBlockEntity(rel);
+        AbstractFurnaceBlockEntity furnace = (AbstractFurnaceBlockEntity) helper.getBlockEntity(rel);
         return furnace.getItem(2).getCount();
     }
 
@@ -400,13 +408,29 @@ public final class WirelessSurgeGameTests {
         return network;
     }
 
+    /**
+     * 1.20.1: souls live in Soul Laser Bases, which join the network through their top face. Puts a
+     * base with {@code souls} souls directly below {@code rel} (a wireless surge or a pipe).
+     */
     private static void addSouls(GameTestHelper helper, BlockPos rel, int souls) {
-        SoulNetwork network = network(helper, rel);
-        int added = network.addSouls(helper.getLevel(), souls);
-        helper.assertTrue(added == souls, "network took " + added + " of " + souls + " souls");
+        BlockPos base = rel.below();
+        helper.setBlock(base, IFSouls.laserBaseBlock());
+        setSouls((SoulLaserBaseBlockEntity) helper.getBlockEntity(base), souls);
     }
 
+    /** Souls left in the laser base below {@code rel}. */
     private static int souls(GameTestHelper helper, BlockPos rel) {
-        return network(helper, rel).getSoulAmount();
+        SoulLaserBaseBlockEntity base = (SoulLaserBaseBlockEntity) helper.getBlockEntity(rel.below());
+        return base.getSoulAmount();
+    }
+
+    private static void setSouls(SoulLaserBaseBlockEntity base, int souls) {
+        try {
+            Field field = SoulLaserBaseBlockEntity.class.getDeclaredField("soulAmount");
+            field.setAccessible(true);
+            field.setInt(base, souls);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

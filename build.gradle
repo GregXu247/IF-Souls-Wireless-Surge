@@ -1,6 +1,6 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.143'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.150'
     id 'idea'
 }
 
@@ -15,7 +15,7 @@ base {
     archivesName = "${mod_id}-${minecraft_version}"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 sourceSets.main.resources {
     srcDir('src/generated/resources')
@@ -37,11 +37,14 @@ repositories {
 
 // Dev-only source set with the GameTests (run against the real IF Souls). Never in the release jar.
 sourceSets {
-    gametest
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
 }
 
-neoForge {
-    version = project.neo_version
+legacyForge {
+    version = project.forge_version
 
     parchment {
         mappingsVersion = project.parchment_mappings_version
@@ -51,18 +54,18 @@ neoForge {
     runs {
         client {
             client()
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
         }
 
         server {
             server()
             programArgument '--nogui'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
         }
 
         gameTestServer {
             type = 'gameTestServer'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
         }
 
         configureEach {
@@ -77,34 +80,14 @@ neoForge {
             sourceSet(sourceSets.gametest)
         }
     }
-
-    unitTest {
-        enable()
-        testedMod = mods."${mod_id}"
-    }
 }
-
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
-    testRuntimeClasspath.extendsFrom localRuntime
-    gametestCompileOnly.extendsFrom compileOnly
-    gametestImplementation.extendsFrom implementation
-}
-
-neoForge.addModdingDependenciesTo(sourceSets.gametest)
 
 dependencies {
-    // Industrial Foregoing Souls + Titanium (required at runtime, never bundled; Titanium is LGPL).
-    // Mojmap jars, used as-is in dev runs.
-    compileOnly("maven.modrinth:industrial-foregoing-souls:${ifsouls_modrinth_version}") { transitive = false }
-    compileOnly("maven.modrinth:titanium:${titanium_modrinth_version}") { transitive = false }
-
-    // Dev runtime only (run configs, GameTests). localRuntime is not published and not in the jar.
-    localRuntime("maven.modrinth:industrial-foregoing-souls:${ifsouls_modrinth_version}") { transitive = false }
-    localRuntime("maven.modrinth:industrial-foregoing:${if_modrinth_version}") { transitive = false }
-    localRuntime("maven.modrinth:titanium:${titanium_modrinth_version}") { transitive = false }
-
-    gametestImplementation sourceSets.main.output
+    // Industrial Foregoing Souls + Titanium + Industrial Foregoing (required at runtime, never bundled;
+    // Titanium is LGPL). The 1.20.1 jars are SRG-named, so MDG Legacy remaps them for dev.
+    modImplementation "maven.modrinth:industrial-foregoing-souls:${ifsouls_modrinth_version}"
+    modImplementation "maven.modrinth:titanium:${titanium_modrinth_version}"
+    modImplementation "maven.modrinth:industrial-foregoing:${if_modrinth_version}"
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -119,7 +102,8 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
     var replaceProperties = [
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
+            forge_version          : forge_version,
+            forge_version_range    : forge_version_range,
             loader_version_range   : loader_version_range,
             ifsouls_version_range  : ifsouls_version_range,
             mod_id                 : mod_id,
@@ -135,7 +119,7 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
     into 'build/generated/sources/modMetadata'
 }
 sourceSets.main.resources.srcDir generateModMetadata
-neoForge.ideSyncTask generateModMetadata
+legacyForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
@@ -146,6 +130,12 @@ idea {
         downloadSources = true
         downloadJavadoc = true
     }
+}
+
+// MDG Legacy has no unitTest() helper: give the tests Minecraft's classes via the main classpath.
+sourceSets.test {
+    compileClasspath += sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.runtimeClasspath
 }
 
 // Ship the licence text inside the jar.

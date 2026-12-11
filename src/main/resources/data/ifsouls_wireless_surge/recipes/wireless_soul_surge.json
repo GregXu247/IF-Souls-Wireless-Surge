@@ -12,5 +12,5 @@
     "N": { "item": "minecraft:nether_star" },
     "S": { "item": "industrialforegoingsouls:soul_surge" }
   },
-  "result": { "id": "ifsouls_wireless_surge:wireless_soul_surge", "count": 1 }
+  "result": { "item": "ifsouls_wireless_surge:wireless_soul_surge", "count": 1 }
 }

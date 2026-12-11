@@ -5,15 +5,15 @@ import dev.ifsoulswirelesssurge.registry.ModMenus;
 import dev.ifsoulswirelesssurge.surge.WirelessSurgeBlockEntity;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.SlotItemHandler;
 
 /** Surge slot plus the player inventory. The binding list is read from the synced block entity. */
 public class WirelessSurgeMenu extends AbstractContainerMenu {
@@ -25,7 +25,7 @@ public class WirelessSurgeMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
 
     /** Client side, opened from the server's packet. */
-    public WirelessSurgeMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
+    public WirelessSurgeMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
         this(containerId, inventory, buf.readBlockPos(), new WirelessSurgeBlockEntity.SurgeSlot());
     }
 

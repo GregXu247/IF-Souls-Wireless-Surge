@@ -9,7 +9,7 @@
   "key": {
     "P": { "item": "minecraft:ender_pearl" },
     "S": { "item": "minecraft:sculk" },
-    "I": { "tag": "c:ingots/iron" }
+    "I": { "tag": "forge:ingots/iron" }
   },
-  "result": { "id": "ifsouls_wireless_surge:soul_linker", "count": 1 }
+  "result": { "item": "ifsouls_wireless_surge:soul_linker", "count": 1 }
 }

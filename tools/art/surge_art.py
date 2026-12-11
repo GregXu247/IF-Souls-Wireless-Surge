@@ -236,7 +236,7 @@ def box(f, t, faces, rotation=None, glow=False, shade=True):
     if rotation:
         el['rotation'] = rotation
     if glow:
-        el['neoforge_data'] = {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}
+        el['forge_data'] = {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}
         el['shade'] = False
     elif not shade:
         el['shade'] = False

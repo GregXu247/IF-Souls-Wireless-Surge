@@ -2,18 +2,19 @@ package dev.ifsoulswirelesssurge.client;
 
 import dev.ifsoulswirelesssurge.IFSoulsWirelessSurge;
 import dev.ifsoulswirelesssurge.registry.ModMenus;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
-@EventBusSubscriber(modid = IFSoulsWirelessSurge.MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = IFSoulsWirelessSurge.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class ClientModEvents {
     private ClientModEvents() {
     }
 
     @SubscribeEvent
-    static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(ModMenus.WIRELESS_SURGE.get(), WirelessSurgeScreen::new);
+    static void clientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> MenuScreens.register(ModMenus.WIRELESS_SURGE.get(), WirelessSurgeScreen::new));
     }
 }

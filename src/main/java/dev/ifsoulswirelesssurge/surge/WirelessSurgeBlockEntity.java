@@ -1,6 +1,5 @@
 package dev.ifsoulswirelesssurge.surge;
 
-import com.buuz135.industrialforegoingsouls.IndustrialForegoingSouls;
 import com.buuz135.industrialforegoingsouls.block_network.DefaultSoulNetworkElement;
 import com.buuz135.industrialforegoingsouls.block_network.SoulNetwork;
 import com.buuz135.industrialforegoingsouls.config.ConfigSoulSurge;
@@ -17,7 +16,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -35,7 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraftforge.items.ItemStackHandler;
 
 /**
  * Wireless Soul Surge. Holds IF Souls Soul Surges (one per bindable face), an ordered list of bound
@@ -88,7 +86,7 @@ public class WirelessSurgeBlockEntity extends BlockEntity implements MenuProvide
     }
 
     public static boolean isSoulSurge(ItemStack stack) {
-        return !stack.isEmpty() && stack.is(IndustrialForegoingSouls.SOUL_SURGE_BLOCK.asItem());
+        return !stack.isEmpty() && stack.is(IFSouls.surgeItem());
     }
 
     public ItemStackHandler surges() {
@@ -122,7 +120,7 @@ public class WirelessSurgeBlockEntity extends BlockEntity implements MenuProvide
         }
         FaceClaims claims = FaceClaims.get(level);
         while (bindings.size() > capacity) {
-            Binding removed = bindings.removeLast();
+            Binding removed = bindings.remove(bindings.size() - 1);
             claims.release(removed.face, worldPosition);
         }
         return true;
@@ -199,7 +197,7 @@ public class WirelessSurgeBlockEntity extends BlockEntity implements MenuProvide
         FaceClaims claims = FaceClaims.get(level);
         List<Direction> order = new ArrayList<>(List.of(Direction.values()));
         order.remove(first);
-        order.addFirst(first);
+        order.add(0, first);
         int bound = 0;
         int occupied = 0;
         int physical = 0;
@@ -339,7 +337,7 @@ public class WirelessSurgeBlockEntity extends BlockEntity implements MenuProvide
             return BindingStatus.IDLE;
         }
         if (binding.tickingTime <= 0) {
-            if (network == null || !network.useSoul(level)) {
+            if (network == null || !IFSouls.useSoul(network)) {
                 return BindingStatus.IDLE;
             }
             binding.tickingTime = ConfigSoulSurge.SOUL_TIME;
@@ -428,17 +426,17 @@ public class WirelessSurgeBlockEntity extends BlockEntity implements MenuProvide
     // ---- save / sync ------------------------------------------------------------------------------
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put("Surges", surges.serializeNBT(registries));
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.put("Surges", surges.serializeNBT());
         tag.put("Bindings", writeBindings(true));
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         if (tag.contains("Surges", Tag.TAG_COMPOUND)) {
-            surges.deserializeNBT(registries, tag.getCompound("Surges"));
+            surges.deserializeNBT(tag.getCompound("Surges"));
         }
         if (tag.contains("Bindings", Tag.TAG_LIST)) {
             bindings.clear();
@@ -473,7 +471,7 @@ public class WirelessSurgeBlockEntity extends BlockEntity implements MenuProvide
 
     /** What clients need: bound faces with their status, and the installed surge count. */
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag() {
         CompoundTag tag = new CompoundTag();
         tag.put("Bindings", writeBindings(false));
         tag.putInt("SurgeCount", surgeCount());

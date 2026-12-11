@@ -41,6 +41,7 @@ public class WirelessSurgeScreen extends AbstractContainerScreen<WirelessSurgeMe
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
         int line = hoveredLine(mouseX, mouseY);
@@ -53,7 +54,7 @@ public class WirelessSurgeScreen extends AbstractContainerScreen<WirelessSurgeMe
                     SoulLinkerItem.pos(face.pos()).withStyle(ChatFormatting.GRAY),
                     Component.translatable(MSG + "dir." + face.face().getSerializedName()).withStyle(ChatFormatting.GRAY),
                     Component.translatable(KEY + "status." + binding.status().name().toLowerCase())
-                            .withColor(SurgeColors.of(binding.status()))), mouseX, mouseY);
+                            .withStyle(style -> style.withColor(SurgeColors.of(binding.status())))), mouseX, mouseY);
         }
     }
 
@@ -129,12 +130,12 @@ public class WirelessSurgeScreen extends AbstractContainerScreen<WirelessSurgeMe
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         if (hoveredLine((int) mouseX, (int) mouseY) >= 0 || isHoveringList(mouseX, mouseY)) {
             scroll = Mth.clamp(scroll - (int) Math.signum(scrollY), 0, Math.max(0, bindings().size() - LINES));
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     private boolean isHoveringList(double mouseX, double mouseY) {

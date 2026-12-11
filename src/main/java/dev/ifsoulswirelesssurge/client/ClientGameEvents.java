@@ -5,7 +5,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.ifsoulswirelesssurge.IFSoulsWirelessSurge;
 import dev.ifsoulswirelesssurge.linker.SoulLinkerItem;
-import dev.ifsoulswirelesssurge.network.BindAllPayload;
+import dev.ifsoulswirelesssurge.network.BindAllPacket;
+import dev.ifsoulswirelesssurge.network.ModNetwork;
 import dev.ifsoulswirelesssurge.registry.ModItems;
 import dev.ifsoulswirelesssurge.surge.BindingStatus;
 import dev.ifsoulswirelesssurge.surge.ClientSurgeTracker;
@@ -29,13 +30,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 
 /**
@@ -43,7 +43,7 @@ import org.joml.Matrix4f;
  * priority, grey = paused; the selected surge's faces brighter) and soul particles on accelerating
  * faces (always, a fraction of IF Souls' pipe particle rate).
  */
-@EventBusSubscriber(modid = IFSoulsWirelessSurge.MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = IFSoulsWirelessSurge.MOD_ID, value = Dist.CLIENT)
 public final class ClientGameEvents {
     private static final double OVERLAY_DISTANCE = 128;
     private static final double PARTICLE_DISTANCE = 48;
@@ -68,7 +68,7 @@ public final class ClientGameEvents {
 
     /**
      * Ctrl-right-click with a soul linker on a block (not a wireless surge): bind all its faces. Ctrl is
-     * client-only, so cancel the normal use and ask the server via {@link BindAllPayload}.
+     * client-only, so cancel the normal use and ask the server via {@link BindAllPacket}.
      */
     @SubscribeEvent
     static void bindAllOnCtrlClick(InputEvent.InteractionKeyMappingTriggered event) {
@@ -81,7 +81,7 @@ public final class ClientGameEvents {
         }
         event.setCanceled(true);
         event.setSwingHand(true);
-        PacketDistributor.sendToServer(new BindAllPayload(hit.getBlockPos(), hit.getDirection(),
+        ModNetwork.CHANNEL.sendToServer(new BindAllPacket(hit.getBlockPos(), hit.getDirection(),
                 event.getHand() == InteractionHand.MAIN_HAND));
     }
 
@@ -102,8 +102,8 @@ public final class ClientGameEvents {
         }
         GlobalPos selected = SoulLinkerItem.selected(linker);
         Vec3 camera = event.getCamera().getPosition();
-        // AFTER_PARTICLES gets an identity pose stack; the view rotation is on the model-view stack.
-        PoseStack pose = event.getPoseStack() != null ? event.getPoseStack() : new PoseStack();
+        // 1.20.1: the stage's pose stack already carries the camera rotation.
+        PoseStack pose = event.getPoseStack();
         pose.pushPose();
         pose.translate(-camera.x, -camera.y, -camera.z);
         Matrix4f matrix = pose.last().pose();
@@ -150,12 +150,15 @@ public final class ClientGameEvents {
             case EAST -> new float[][]{{hi, 0, 0}, {hi, 1, 0}, {hi, 1, 1}, {hi, 0, 1}};
         };
         for (float[] c : corners) {
-            consumer.addVertex(matrix, x + c[0], y + c[1], z + c[2]).setColor(r, g, b, alpha);
+            consumer.vertex(matrix, x + c[0], y + c[1], z + c[2]).color(r, g, b, alpha).endVertex();
         }
     }
 
     @SubscribeEvent
-    static void spawnParticles(ClientTickEvent.Post event) {
+    static void spawnParticles(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         Player player = minecraft.player;

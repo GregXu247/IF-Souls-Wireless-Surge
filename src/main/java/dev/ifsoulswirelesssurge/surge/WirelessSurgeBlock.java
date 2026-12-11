@@ -1,13 +1,13 @@
 package dev.ifsoulswirelesssurge.surge;
 
 import com.hrznstudio.titanium.block_network.INetworkDirectionalConnection;
-import com.mojang.serialization.MapCodec;
 import dev.ifsoulswirelesssurge.registry.ModBlockEntities;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -22,13 +22,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.network.NetworkHooks;
 
 /**
  * Wireless Soul Surge block. Connects to soul pipes on every side (Titanium's
  * {@link INetworkDirectionalConnection}, which IF Souls' pipes and network elements check).
  */
 public class WirelessSurgeBlock extends BaseEntityBlock implements INetworkDirectionalConnection {
-    public static final MapCodec<WirelessSurgeBlock> CODEC = simpleCodec(WirelessSurgeBlock::new);
     /** Casing, emitter plate + crystal, and the four corner prongs (matches the block model). */
     private static final VoxelShape SHAPE = Shapes.or(
             box(0, 0, 0, 16, 12, 16),
@@ -41,17 +41,12 @@ public class WirelessSurgeBlock extends BaseEntityBlock implements INetworkDirec
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected RenderShape getRenderShape(BlockState state) {
+    public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
@@ -69,16 +64,19 @@ public class WirelessSurgeBlock extends BaseEntityBlock implements INetworkDirec
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    @SuppressWarnings("deprecation")
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
+                                 BlockHitResult hit) {
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer
                 && level.getBlockEntity(pos) instanceof WirelessSurgeBlockEntity surge) {
-            serverPlayer.openMenu(surge, buf -> buf.writeBlockPos(pos));
+            NetworkHooks.openScreen(serverPlayer, surge, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+    @SuppressWarnings("deprecation")
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof WirelessSurgeBlockEntity surge) {
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), surge.surges().getStackInSlot(0).copy());
         }
@@ -86,7 +84,7 @@ public class WirelessSurgeBlock extends BaseEntityBlock implements INetworkDirec
     }
 
     @Override
-    public boolean canConnect(Level level, BlockPos pos, BlockState state, Direction direction) {
+    public boolean canConnect(BlockState state, Direction direction) {
         return true;
     }
 }
