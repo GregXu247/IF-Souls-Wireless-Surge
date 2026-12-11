@@ -1,5 +1,7 @@
 **A wireless Soul Surge for [Industrial Foregoing Souls](https://modrinth.com/mod/industrial-foregoing-souls).** Accelerate machine faces from a distance instead of sticking a Soul Surge onto every machine.
 
+![A Wireless Soul Surge on the soul pipe network accelerating a furnace a few blocks away](https://cdn.modrinth.com/data/hE1kwyC1/images/610e65473c3e246234bf200bc0cfb5a76a10e581.png)
+
 *Unofficial addon. Industrial Foregoing Souls is required.*
 
 ## Features

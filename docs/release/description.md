@@ -1,5 +1,7 @@
 **A wireless Soul Surge for [Industrial Foregoing Souls](https://www.curseforge.com/minecraft/mc-mods/industrial-foregoing-souls).** Accelerate machine faces from a distance instead of sticking a Soul Surge onto every machine.
 
+![A Wireless Soul Surge on the soul pipe network accelerating a furnace a few blocks away](https://raw.githubusercontent.com/GregXu247/IF-Souls-Wireless-Surge/main/docs/screenshot.png)
+
 *Unofficial addon. Industrial Foregoing Souls is required.*
 
 ## Features

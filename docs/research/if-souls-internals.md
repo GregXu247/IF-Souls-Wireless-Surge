@@ -46,3 +46,16 @@ IF Souls：MIT；soulplied_energistics：MIT；Industrial Foregoing：MIT（jar 
 - 自己作为灵魂网络元素接入管道网络（参照 `DefaultSoulNetworkElement` / 原版促速器怎么注册进 `NetworkManager`）。
 - 不需要 mixin；需要编译依赖 IF Souls 和 Titanium（以及 IF，如果用到）。
 - 判断「面上有实体促速器」：机器在该面方向相邻的那一格 `surgePos = machinePos.relative(face)` 是 `soul_surge`，且 `surgePos.relative(surgeState.getValue(FACING_ALL).getOpposite())` 等于 `machinePos`（即它确实在加速这台机器）。
+
+## 能支持哪些版本（2026-12-11 调研）
+
+IF Souls 只有两条线（Modrinth、CurseForge、GitHub 分支一致）：**1.21.1 NeoForge**（1.10.x，2026-01 最后更新）和 **1.20.1 Forge**（1.0.9，2024-08 最后更新）。没有 26.x，所以 26.1.2 做不了。
+
+1.20.1 Forge 版（`industrial-foregoing-souls-1.20.1-1.0.9.jar`，Modrinth 版本 id `hqextuN2`；配套 Titanium 1.20.1-3.8.37 `Hiz07O4L`、Industrial Foregoing 1.20.1-3.5.28 `5AvbNHYU`）与 1.21.1 的差别：
+
+- **魂不在网络里**：`SoulNetwork` 没有 `soulAmount` / `useSoul` / `addSouls`，只有 `getSoulLaserDrills()`（网络上的灵魂激光底座元素列表，`update()` 时才从队列登记，可能晚一拍、也可能残留已拆的）。原版促速器 `tickingTime <= 0` 时遍历这些底座，找到 `getSoulAmount() > 0` 的调 `useSoul()`（无参）扣 1 个魂。无线版要照这个改扣魂来源；网络容量、管道搬魂这些 1.21 的概念在 1.20.1 不存在。
+- `INetworkDirectionalConnection.canConnect(BlockState, Direction)` 两参数（1.21 是四参数）。
+- `SOUL_SURGE_BLOCK` 等是 `Pair<RegistryObject<Block>, RegistryObject<BlockEntityType<?>>>`。
+- `SoulTags.Blocks.FORGE_CANT_ACCELERATE` 指向 `forge:tick_acceleration_disallowed`；数据目录用复数（`tags/blocks`、`recipes`、`loot_tables`、`structures`）。
+- 加速逻辑、`ConfigSoulSurge` 默认值、`DefaultSoulNetworkElement` 及其 ID、网络元素生命周期都相同（1.20.1 的 `onLoad` 把加元素延迟到下一 tick）。
+- 反编译产物在 `/tmp/ifsw-120/`（临时，重启会丢）。SFM 的 `mc/1.20.1` 分支是现成的构建模板（MDG Legacy `net.neoforged.moddev.legacyforge`、Forge 47.4.10、Java 17）。
