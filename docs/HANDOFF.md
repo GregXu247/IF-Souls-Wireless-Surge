@@ -8,7 +8,7 @@
 - 链接器贴图：用户嫌原来的小球不好看，2026-12-10 选了「叉里夹青色灵魂火焰」（第 1 版），已写回 `tools/art/surge_art.py` 并已部署。
 
 - **1.20.1 Forge 移植**（2026-12-11）：分支 `mc/1.20.1`，工作目录 `.claude/worktrees/mc-1.20.1`。单元测试 7 个、GameTest 16 个全过；14 条规则逐条改坏都能让对应测试变红（另有一条把「能连接」改成 false 会让 Titanium 在拆方块时抛异常、整个测试服崩，属于改法本身前后矛盾，不是真 bug）。开发客户端能启动到主菜单。dt 上没有 1.20.1 实例，没实机玩过。1.20.1 失败测试在日志里是 `<测试名> failed!`（1.21.1 是 `failed at`）。
-- 发布准备：Modrinth 草稿项目 `hE1kwyC1` 已建；GitHub 仓库已建并推送两个分支（远端 `origin`）；CurseForge 项目等用户在网页上建，拿到项目 ID 后按 AGENTS.md「Releasing」上传。
+- **已发布 1.0.0 Beta**（2026-12-11）：CurseForge 项目 1867124、Modrinth `hE1kwyC1`（已提交审核）、GitHub 两个预发布 Release，各平台的文件/版本 ID 见 `DESIGN.md` 第 8 节。发版步骤见 `AGENTS.md`「Releasing」。
 
 ## 代码地图
 
