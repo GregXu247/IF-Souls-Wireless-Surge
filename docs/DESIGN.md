@@ -62,7 +62,7 @@ Industrial Foregoing Souls（IF Souls）的附属模组：**无线灵魂促速�
 
 ## 8. 发布（2026-12-11）
 
-- 许可 MIT，作者 GregXu247，源码在 GitHub `GregXu247/IF-Souls-Wireless-Surge`（公开，2026-12-11 用 AI 库的 GitHub 细粒度令牌经 API 建，推了 `main` 和 `mc/1.20.1`，tag 等发版时打；做法见全局技能 `github`）。CurseForge 项目由用户在网页上建（作者令牌不能建项目）。
+- 许可 MIT，作者 GregXu247，源码在 GitHub `GregXu247/IF-Souls-Wireless-Surge`（公开，2026-12-11 用 AI 库的 GitHub 细粒度令牌经 API 建，推了 `main` 和 `mc/1.20.1`，tag 等发版时打；做法见全局技能 `github`）。CurseForge 项目由用户在网页上建（作者令牌不能建项目），项目 ID **1867124**（2026-12-11 建）。
 - Modrinth 项目 `if-souls-wireless-surge`（ID `hE1kwyC1`），2026-12-11 用 API 建成草稿：介绍、图标（logo）、画廊封面（用户的游戏截图 `docs/screenshot.png`）、分类 technology/utility、Issues/Source 链接。项目级的「客户端和服务端都需要」从版本推导，上传版本后用 v3 API 给版本设 `environment`。还没提交审核（要先有版本）。
 - 用户要求先在本地把能支持的版本研究完再发：IF Souls 只有 1.21.1 NeoForge 和 1.20.1 Forge 两条线（见 `research/if-souls-internals.md` 末节）。
 

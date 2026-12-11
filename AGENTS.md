@@ -35,8 +35,8 @@ to both branches; data folders are plural on 1.20.1 (`recipes`, `loot_tables`, `
 1. Bump `mod_version` on every branch, run `./gradlew clean build runGameTestServer` on each and check the log
    line. Jars are named `ifsouls_wireless_surge-<mc>-<version>.jar`.
 2. Write `docs/release/changelog-<version>.md`, then upload each jar with
-   `CF_PROJECT_ID=<id> tools/release/upload-curseforge.sh <jar> <mc> <changelog> [beta|release]` and
-   `MR_PROJECT_ID=hE1kwyC1 tools/release/upload-modrinth.sh <jar> <mc> <changelog> [beta|release]` (tokens are
+   `tools/release/upload-curseforge.sh <jar> <mc> <changelog> [beta|release]` (CurseForge project 1867124) and
+   `tools/release/upload-modrinth.sh <jar> <mc> <changelog> [beta|release]` (tokens are
    fetched from the AI vault on us at run time, never put on the command line). New Modrinth versions also
    need `environment` = client_and_server (v3 API) so the project shows "client and server".
 3. Tag each branch `v<version>+mc<mc>` and push the tags. Ask the user before uploading: it publishes.
