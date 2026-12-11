@@ -5,7 +5,7 @@
 # "X-Api-Token: ...", mode 600) or, if unset, fetched from the AI vault on us at run time.
 set -euo pipefail
 JAR=$1 MC=$2 CHANGELOG=$3 RELEASE=${4:-beta}
-PROJECT_ID=${CF_PROJECT_ID:?set CF_PROJECT_ID (CurseForge project id)}
+PROJECT_ID=1867124             # if-souls-wireless-surge
 VAULT_ID=eb016147-4d5c-43d3-954f-cc77b3f023db
 
 # CurseForge game-version ids (from /api/game/versions, 2026-12-09).
