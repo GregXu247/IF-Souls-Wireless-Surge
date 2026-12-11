@@ -7,6 +7,9 @@
 - 已部署到 dt 的 ATM10 给用户试玩（最新一次 2026-12-10 20:55，含 Ctrl+右键一键绑定、新链接器贴图、冒烟式粒子）；最近的存档备份 `eee-save-backups/正式测试档-20261210-2055-before-ifsw-smoke-particles`，更早一份 `…-1617-before-ifsouls-wireless-surge`。被替换的旧 jar 挪在实例的 `ifsw-old-jars/`。
 - 链接器贴图：用户嫌原来的小球不好看，2026-12-10 选了「叉里夹青色灵魂火焰」（第 1 版），已写回 `tools/art/surge_art.py` 并已部署。
 
+- **1.20.1 Forge 移植**（2026-12-11）：分支 `mc/1.20.1`，工作目录 `.claude/worktrees/mc-1.20.1`。单元测试 7 个、GameTest 16 个全过；14 条规则逐条改坏都能让对应测试变红（另有一条把「能连接」改成 false 会让 Titanium 在拆方块时抛异常、整个测试服崩，属于改法本身前后矛盾，不是真 bug）。开发客户端能启动到主菜单。dt 上没有 1.20.1 实例，没实机玩过。1.20.1 失败测试在日志里是 `<测试名> failed!`（1.21.1 是 `failed at`）。
+- 发布准备：Modrinth 草稿项目 `hE1kwyC1` 已建；GitHub 仓库已建并推送两个分支（远端 `origin`）；CurseForge 项目等用户在网页上建，拿到项目 ID 后按 AGENTS.md「Releasing」上传。
+
 ## 代码地图
 
 - `surge/WirelessSurgeBlockEntity`：核心。物品栏（1 槽，只收 IF Souls 促速器，上限 64）、有序绑定列表（每条带自己的魂计时和状态）、`toggle` 绑定/解绑、`tickServer` 加速、接入/退出灵魂网络（`DefaultSoulNetworkElement`，生命周期照抄 IF Souls 的 `NetworkBlockEntity`）、客户端同步（绑定 + 状态 + 促速器数）。
