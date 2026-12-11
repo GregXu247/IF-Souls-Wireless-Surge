@@ -7,7 +7,7 @@ user confirms there in the same session. `docs/research/if-souls-internals.md` h
 
 ## Status
 
-1.0.0 implemented and deployed to the user's ATM10 on dt for play-testing (2026-12-10). Start from
+1.0.0 released as Beta on CurseForge, Modrinth and GitHub for 1.21.1 and 1.20.1 (2026-12-11); deployed to the user's ATM10 on dt. Start from
 `docs/HANDOFF.md`.
 
 ## Build & test
