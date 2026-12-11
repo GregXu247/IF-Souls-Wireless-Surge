@@ -9,7 +9,7 @@
 - **Wireless Soul Surge.** Connect it to a soul pipe network like any surge and put Soul Surges into it.
   Each installed Soul Surge lets it bind one machine face, up to 64.
 - **Same effect as a physical surge.** A bound face behaves exactly like a Soul Surge placed on that face:
-  same extra ticks, same soul cost (taken from the pipe network), read from IF Souls' own config. Faces of
+  same extra ticks, same soul cost (taken from the soul network), read from IF Souls' own config. Faces of
   one machine stack, up to six.
 - **Soul Linker.** Sneak-right-click a Wireless Soul Surge to select it, then right-click a machine face to
   bind it (again to unbind). Ctrl-right-click binds every free face of the machine at once; a second
@@ -34,9 +34,14 @@
 `ifsouls_wireless_surge-server.toml`: `wirelessSurge.range` (1–256, default 32). Acceleration strength and
 soul cost follow IF Souls' Soul Surge config.
 
-## Requirements
+## Versions
 
-Minecraft 1.21.1, NeoForge, Industrial Foregoing Souls 1.10.7+ (with Industrial Foregoing and Titanium).
+| Minecraft | Loader | Industrial Foregoing Souls | Souls come from |
+|---|---|---|---|
+| 1.21.1 | NeoForge | 1.10.7+ | the soul network's shared pool (fed by pipes, e.g. from an ME Interface via Soulplied Energistics) |
+| 1.20.1 | Forge | 1.0.9 | the Soul Laser Bases on the network, as for the original surge |
+
+Industrial Foregoing and Titanium are needed too (IF Souls requires them).
 
 Please report problems on [GitHub](https://github.com/GregXu247/IF-Souls-Wireless-Surge/issues).
 

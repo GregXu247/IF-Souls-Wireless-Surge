@@ -23,6 +23,24 @@ user confirms there in the same session. `docs/research/if-souls-internals.md` h
 - Art: `python3 tools/art/surge_art.py` (textures, block model, previews in `/tmp/ifsw-art`) and
   `python3 tools/art/logo.py`; needs numpy + pillow from the user site, so no `-I`.
 
+## Branches
+
+`main` = Minecraft 1.21.1 NeoForge; `mc/1.20.1` = 1.20.1 Forge (MDG Legacy, Java 17, IF Souls 1.20.1-1.0.9),
+checked out as a worktree in `.claude/worktrees/mc-1.20.1`. IF Souls has no other lines (no 26.x). In 1.20.1
+the soul network holds no souls: they sit in Soul Laser Bases (`surge/IFSouls.useSoul`). Port gameplay fixes
+to both branches; data folders are plural on 1.20.1 (`recipes`, `loot_tables`, `tags/blocks`, `forge:` tags).
+
+## Releasing
+
+1. Bump `mod_version` on every branch, run `./gradlew clean build runGameTestServer` on each and check the log
+   line. Jars are named `ifsouls_wireless_surge-<mc>-<version>.jar`.
+2. Write `docs/release/changelog-<version>.md`, then upload each jar with
+   `CF_PROJECT_ID=<id> tools/release/upload-curseforge.sh <jar> <mc> <changelog> [beta|release]` and
+   `MR_PROJECT_ID=hE1kwyC1 tools/release/upload-modrinth.sh <jar> <mc> <changelog> [beta|release]` (tokens are
+   fetched from the AI vault on us at run time, never put on the command line). New Modrinth versions also
+   need `environment` = client_and_server (v3 API) so the project shows "client and server".
+3. Tag each branch `v<version>+mc<mc>` and push the tags. Ask the user before uploading: it publishes.
+
 ## Rules
 
 - Player-visible text uses lang keys with matching `en_us` and `zh_cn` entries.
