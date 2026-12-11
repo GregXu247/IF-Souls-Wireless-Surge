@@ -23,7 +23,7 @@ HDR=${CF_TOKEN_FILE:-}
 if [[ -z "$HDR" ]]; then
   HDR=$WORK/hdr
   ssh -o BatchMode=yes linus@us.a "~/bin/bw-ai-2026.8 get password $VAULT_ID" 2>/dev/null \
-    | { read -r token; printf 'X-Api-Token: %s\n' "$token"; } > "$HDR"
+    | { read -r token || true; printf 'X-Api-Token: %s\n' "$token"; } > "$HDR" || true
   [[ -s "$HDR" ]] || { echo "could not fetch the CurseForge token" >&2; exit 1; }
 fi
 
