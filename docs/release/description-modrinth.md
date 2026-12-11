@@ -1,0 +1,43 @@
+**A wireless Soul Surge for [Industrial Foregoing Souls](https://modrinth.com/mod/industrial-foregoing-souls).** Accelerate machine faces from a distance instead of sticking a Soul Surge onto every machine.
+
+*Unofficial addon. Industrial Foregoing Souls is required.*
+
+## Features
+
+- **Wireless Soul Surge.** Connect it to a soul pipe network like any surge and put Soul Surges into it.
+  Each installed Soul Surge lets it bind one machine face, up to 64.
+- **Same effect as a physical surge.** A bound face behaves exactly like a Soul Surge placed on that face:
+  same extra ticks, same soul cost (taken from the pipe network), read from IF Souls' own config. Faces of
+  one machine stack, up to six.
+- **Soul Linker.** Sneak-right-click a Wireless Soul Surge to select it, then right-click a machine face to
+  bind it (again to unbind). Ctrl-right-click binds every free face of the machine at once; a second
+  ctrl-click clears them.
+- **Fair rules.** A face can belong to only one wireless surge. A physical Soul Surge on the same face takes
+  priority: the wireless binding pauses and costs nothing until it is removed. Taking Soul Surges out drops
+  the newest bindings first. Same dimension only, 32 blocks by default; unloaded targets pause, chunks are
+  never force-loaded.
+- **See what is going on.** While holding the linker, bound faces are tinted: purple = accelerating,
+  red = a physical surge has priority, grey = paused (no souls, out of range, nothing to accelerate).
+  Accelerated faces give off a faint wisp of sculk souls.
+- Surges cannot accelerate each other (IF Souls' `cant_accelerate` and `c:tick_acceleration_disallowed`).
+
+## Recipes
+
+- **Wireless Soul Surge:** 3 End Crystals on top, Eye of Ender / Nether Star / Eye of Ender in the middle,
+  a Soul Surge at the bottom centre.
+- **Soul Linker:** Ender Pearl, Sculk and an Iron Ingot in a diagonal line.
+
+## Config
+
+`ifsouls_wireless_surge-server.toml`: `wirelessSurge.range` (1–256, default 32). Acceleration strength and
+soul cost follow IF Souls' Soul Surge config.
+
+## Requirements
+
+Minecraft 1.21.1, NeoForge, Industrial Foregoing Souls 1.10.7+ (with Industrial Foregoing and Titanium).
+
+Please report problems on [GitHub](https://github.com/GregXu247/IF-Souls-Wireless-Surge/issues).
+
+---
+
+Source and license (MIT): [GitHub](https://github.com/GregXu247/IF-Souls-Wireless-Surge)
