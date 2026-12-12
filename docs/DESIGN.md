@@ -63,10 +63,10 @@ Industrial Foregoing Souls（IF Souls）的附属模组：**无线灵魂促速�
 ## 8. 发布（2026-12-11）
 
 - 许可 MIT，作者 GregXu247，源码在 GitHub `GregXu247/IF-Souls-Wireless-Surge`（公开，2026-12-11 用 AI 库的 GitHub 细粒度令牌经 API 建，推了 `main` 和 `mc/1.20.1`，tag 等发版时打；做法见全局技能 `github`）。CurseForge 项目由用户在网页上建（作者令牌不能建项目），项目 ID **1867124**（2026-12-11 建）。2026-12-11 发布 1.0.0（Beta）：CurseForge 1.21.1 文件 10213372、1.20.1 文件 10213381；Modrinth 1.21.1 版本 i1MybVCB、1.20.1 版本 qby1vdiT（版本 environment 已设 client_and_server），同日提交 Modrinth 审核；GitHub tag `v1.0.0+mc1.21.1`、`v1.0.0+mc1.20.1` 及对应 Release。
-- Modrinth 项目 `if-souls-wireless-surge`（ID `hE1kwyC1`），2026-12-11 用 API 建成草稿：介绍、图标（logo）、画廊封面（用户的游戏截图 `docs/screenshot.png`）、分类 technology/utility、Issues/Source 链接。项目级的「客户端和服务端都需要」从版本推导，上传版本后用 v3 API 给版本设 `environment`。1.0.0 上传后已提交审核。
+- Modrinth 项目 `if-souls-wireless-surge`（ID `hE1kwyC1`），2026-12-11 用 API 建成草稿：介绍、图标（logo）、画廊封面（用户的游戏截图 `docs/screenshot.png`）、分类 technology/utility、Issues/Source 链接。项目级的「客户端和服务端都需要」从版本推导，上传版本后用 v3 API 给版本设 `environment`。1.0.0 上传后已提交审核；2026-12-13 被 Modrinth 按内容规则 6.2b（主要由 AI 生成）拒绝，并要求不要再提交，项目停在未公开状态。
 - 用户要求先在本地把能支持的版本研究完再发：IF Souls 只有 1.21.1 NeoForge 和 1.20.1 Forge 两条线（见 `research/if-souls-internals.md` 末节）。
 
 ## 9. 待定
 
 - 默认距离 32 格、链接器配方，等实际游玩再调。
-- 1.0.0 目前是 Beta；Modrinth 审核结果待看，转正式版等用户实际玩过再定。
+- 1.0.0 目前是 Beta，转正式版等用户实际玩过再定。
